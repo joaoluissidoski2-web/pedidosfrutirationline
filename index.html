@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🍎 FRUTIRATI – Pedidos Online</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f7f7f7;
+      color: #333;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background-color: #e8f5e9;
+      padding: 15px;
+      text-align: center;
+      font-size: 1.4em;
+      font-weight: bold;
+      color: #2e7d32;
+    }
+    .container {
+      max-width: 900px;
+      margin: 20px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    h2 {
+      border-bottom: 2px solid #c8e6c9;
+      padding-bottom: 5px;
+      color: #2e7d32;
+    }
+    .produto {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .produto input, .produto select {
+      padding: 5px;
+      margin-left: 5px;
+    }
+    button {
+      background-color: #43a047;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    button:hover {
+      background-color: #388e3c;
+    }
+    #pedido {
+      margin-top: 20px;
+      background: #f1f8e9;
+      padding: 10px;
+      border-radius: 8px;
+    }
+    textarea, select, input[type=text] {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+
+  <header>🍎 FRUTIRATI – Pedidos Online</header>
+
+  <div class="container">
+
+    <!-- Nome do cliente -->
+    <label>Nome do Cliente:</label>
+    <input type="text" id="nomeCliente" placeholder="Digite seu nome">
+
+    <h2>Frutas</h2>
+    <div id="frutas"></div>
+
+    <h2>Ovos</h2>
+    <div id="ovos"></div>
+
+    <h2>Legumes e Verduras</h2>
+    <div id="legumes"></div>
+
+    <h2>Resumo do Pedido</h2>
+    <div id="pedido"></div>
+
+    <label>Forma de pagamento:</label>
+    <select id="pagamento">
+      <option value="Dinheiro">Dinheiro</option>
+      <option value="Cartão">Cartão</option>
+      <option value="Pix">Pix</option>
+      <option value="Cheque">Cheque</option>
+    </select>
+
+    <label>Observações:</label>
+    <textarea id="observacao" rows="3" placeholder="Ex: Entregar até as 10h, frutas maduras..."></textarea>
+
+    <button onclick="enviarPedido()">📩 Enviar Pedido pelo WhatsApp</button>
+
+  </div>
+
+  <script>
+    const numeroWhatsApp = "554299439729";
+
+    const frutas = [
+      "Abacate manteiga","Abacate bola","Abacaxi","Abacaxi pérola","Ameixa importada",
+      "Banana","Banana prata","Côco seco","Côco verde","Goiaba","Kiwi importado","Kiwi",
+      "Laranja granel","Laranja Fabi","Laranja Lima","Limão","Maracujá","Maçã gala embalada",
+      "Maçã gala sacolão","Maçã Argentina","Maçã Pink","Maçã verde","Mamão formosa",
+      "Mamão papaya","Melancia","Melão melicia","Manga tomy G","Manga miúda","Manga Palmer G",
+      "Morango","Morgote","Mixirica","Pera importada","Pêssego graúdo","Pêssego médio",
+      "Uva rosada","Uva rubi / Itália","Uva Thompson","Uva crinson"
+    ];
+
+    const ovos = [
+      "Ovo granel","Ovo embalado","Ovo vermelho granel","Ovo vermelho embalado"
+    ];
+
+    const legumes = [
+      "Abóbora cabotiá","Abóbora moganga","Abobrinha","Alface americana","Alface crespa",
+      "Alface hidropônica","Acelga","Agrião","Alho G","Alho M","Alho poró","Batata diversa",
+      "Batata especial","Batata suja","Batata doce G","Batata doce M","Berinjela","Beterraba",
+      "Batata salsa","Brócolis","Broto de alfafa","Broto de feijão","Cebola cx2","Cebola cx3",
+      "Cenoura G","Cenoura M","Couve-flor","Couve manteiga","Cogumelo Paris","Cogumelo Shitake",
+      "Cogumelo Shimeji","Chuchu","Mandioca","Milho verde","Pepino salada","Pepino japonês",
+      "Pimentão vermelho","Pimentão amarelo","Pimentão verde","Repolho verde","Repolho roxo",
+      "Rabanete","Rúcula","Salsinha","Salsão","Cheiro-verde","Tomate saladete G",
+      "Tomate saladete M","Tomate longa vida G","Tomate rasteiro","Tomate cereja",
+      "Vagem clara","Vagem escura"
+    ];
+
+    const lista = { frutas, ovos, legumes };
+    const pedido = [];
+
+    function criarLista(categoria, id) {
+      const div = document.getElementById(id);
+      lista[categoria].forEach(produto => {
+        const item = document.createElement("div");
+        item.classList.add("produto");
+
+        let unidadesHTML = `<select id="${produto}-unidade">`;
+        if(categoria === "ovos") {
+          unidadesHTML += `<option value="cx">cx</option><option value="dz">dz</option>`;
+        } else {
+          unidadesHTML += `<option value="cx">cx</option><option value="kg">kg</option><option value="un">un</option>`;
+        }
+        unidadesHTML += `</select>`;
+
+        item.innerHTML = `
+          <span>${produto}</span>
+          <div>
+            <input type="number" min="0" placeholder="Qtd" id="${produto}-qtd">
+            ${unidadesHTML}
+            <button onclick="adicionar('${produto}')">Adicionar</button>
+          </div>
+        `;
+        div.appendChild(item);
+      });
+    }
+
+    function adicionar(produto) {
+      const qtd = document.getElementById(`${produto}-qtd`).value;
+      const unidade = document.getElementById(`${produto}-unidade`).value;
+      if (!qtd || qtd <= 0) return alert("Informe uma quantidade válida!");
+      pedido.push(`${qtd} ${unidade} ${produto}`);
+      atualizarPedido();
+      document.getElementById(`${produto}-qtd`).value = "";
+    }
+
+    function atualizarPedido() {
+      document.getElementById("pedido").innerHTML = pedido.map(p => `<div>• ${p}</div>`).join("");
+    }
+
+    function enviarPedido() {
+      if (pedido.length === 0) return alert("Adicione ao menos 1 produto!");
+      const nomeCliente = document.getElementById("nomeCliente").value || "Cliente";
+      const pagamento = document.getElementById("pagamento").value;
+      const obs = document.getElementById("observacao").value;
+      let mensagem = `🍎 *Pedido Frutirati*%0A%0A*Cliente:* ${nomeCliente}%0A%0A${pedido.map(p => `• ${p}`).join("%0A")}`;
+      if (pagamento) mensagem += `%0A%0A💳 *Pagamento:* ${pagamento}`;
+      if (obs) mensagem += `%0A✏️ *Observações:* ${obs}`;
+      const url = `https://wa.me/${numeroWhatsApp}?text=${mensagem}`;
+      window.open(url, "_blank");
+    }
+
+    criarLista("frutas","frutas");
+    criarLista("ovos","ovos");
+    criarLista("legumes","legumes");
+  </script>
+</body>
+</html>
+
